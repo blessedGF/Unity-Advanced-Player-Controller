@@ -23,6 +23,7 @@ namespace PlayerSystem
         [SerializeField] private float jumpHeight = 0.8f;
 
         private CharacterController characterController;
+        private InputState inputState;
 
         private float startHeight;
         private float targetHeight;
@@ -45,7 +46,11 @@ namespace PlayerSystem
         public event Action OnPlayerJump;
         public event Action OnPlayerFallDown;
 
-        private void Awake() => characterController = GetComponent<CharacterController>();
+        private void Awake()
+        {
+            characterController = GetComponent<CharacterController>();
+            inputState = GetComponent<InputState>();
+        }
 
         private void Start()
         {
@@ -66,7 +71,7 @@ namespace PlayerSystem
         private void IntializeActionMap()
         {
             InputManager.Instance.ChangeActionMap("Player");
-            InputState.Instance.AddLockCursor("InitPlayer");
+            inputState.AddLockCursor("InitPlayer");
         }
 
         private void GroundCheck()
@@ -80,9 +85,9 @@ namespace PlayerSystem
 
         private void HandleMovementAndJump()
         {
-            MoveVector = InputState.Instance.MoveIsLocked ? Vector2.zero : InputManager.Instance.MoveInput;
+            MoveVector = inputState.MoveIsLocked ? Vector2.zero : InputManager.Instance.MoveInput;
 
-            IsSprinting = !InputState.Instance.MoveIsLocked &&
+            IsSprinting = !inputState.MoveIsLocked &&
                         InputManager.Instance.SprintInput != 0 &&
                         MoveVector.y > 0f &&
                         !IsCrouching;
@@ -109,7 +114,7 @@ namespace PlayerSystem
             {
                 if (playerVelocity.y < -2f) playerVelocity.y = -2f;
 
-                if (!InputState.Instance.MoveIsLocked &&
+                if (!inputState.MoveIsLocked &&
                     InputManager.Instance.JumpInput &&
                     !IsCrouching)
                 {
@@ -129,7 +134,7 @@ namespace PlayerSystem
 
         private void HandleCrouch()
         {
-            if (!InputState.Instance.MoveIsLocked && InputManager.Instance.CrouchInput)
+            if (!inputState.MoveIsLocked && InputManager.Instance.CrouchInput)
                 wishCrouch = !wishCrouch;
 
             float checkDistance = startHeight - crouchHeight;
